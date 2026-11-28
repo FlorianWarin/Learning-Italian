@@ -1,0 +1,54 @@
+<header>
+  <h1>🇮🇹 Impara l'italiano</h1>
+  <nav>
+    <button [class.active]="tab() === 'review'" (click)="show('review')">Réviser</button>
+    <button [class.active]="tab() === 'cards'" (click)="show('cards')">Mes cartes</button>
+  </nav>
+</header>
+
+<main>
+  @if (tab() === 'review') {
+    @if (current(); as card) {
+      <p class="info">{{ queue().length }} carte(s) restante(s) · boîte {{ card.box }}/5</p>
+      <div class="card" [class.flipped]="revealed()" (click)="revealed.set(true)">
+        <div class="word">{{ card.italian }}</div>
+        @if (revealed()) {
+          <div class="translation">{{ card.french }}</div>
+        } @else {
+          <div class="hint">Clique pour voir la traduction</div>
+        }
+      </div>
+      @if (revealed()) {
+        <div class="actions">
+          <button class="ko" (click)="answer(false)">✗ Je ne savais pas</button>
+          <button class="ok" (click)="answer(true)">✓ Je savais</button>
+        </div>
+      }
+    } @else {
+      <div class="done">
+        <p>🎉 Bravo ! Rien à réviser pour aujourd'hui.</p>
+        <p class="info">{{ reviewedToday() }} carte(s) révisée(s) cette session.</p>
+      </div>
+    }
+  } @else {
+    <form (ngSubmit)="add()" class="add">
+      <input name="it" [(ngModel)]="newItalian" placeholder="Italien (ex : il cane)" />
+      <input name="fr" [(ngModel)]="newFrench" placeholder="Français (ex : le chien)" />
+      <button type="submit">Ajouter</button>
+    </form>
+    <table>
+      <thead><tr><th>Italien</th><th>Français</th><th>Boîte</th><th>Prochaine révision</th><th></th></tr></thead>
+      <tbody>
+        @for (card of allCards(); track card.id) {
+          <tr>
+            <td>{{ card.italian }}</td>
+            <td>{{ card.french }}</td>
+            <td>{{ card.box }}</td>
+            <td>{{ card.nextReview }}</td>
+            <td><button class="link" (click)="remove(card)">Supprimer</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</main>
